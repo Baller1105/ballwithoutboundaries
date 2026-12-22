@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mortgage vs. HELOC vs. Whole Life: the full picture</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --bg:#f4f4f2; --surface-1:#fcfcfb; --line:#e4e3df; --grid:#ecebe7;
+    --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7a7974;
+    --accent:#2a78d6; --warn-bg:#fff6e0; --warn-line:#eda100;
+    --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --series-4:#eda100;
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      color-scheme: dark;
+      --bg:#111110; --surface-1:#1a1a19; --line:#2c2c2a; --grid:#262624;
+      --text-primary:#f0efec; --text-secondary:#c3c2b7; --text-muted:#8f8e86;
+      --accent:#3987e5; --warn-bg:#2a2210; --warn-line:#c98500;
+      --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+    }
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; }
+  body { font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-text-size-adjust:100%; }
+  .viz-root { background:var(--bg); color:var(--text-primary); min-height:100vh; }
+  main { max-width:960px; margin:0 auto; padding:20px 16px 48px; padding-top:max(20px, env(safe-area-inset-top)); padding-bottom:max(48px, env(safe-area-inset-bottom)); }
+  a.back { font-size:14px; color:var(--accent); text-decoration:none; }
+  h1 { font-size:24px; line-height:1.2; margin:6px 0 4px; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  .sub { color:var(--text-secondary); margin:0 0 18px; }
+  .panel { background:var(--surface-1); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  label, .lbl { display:block; font-size:13px; color:var(--text-secondary); margin-bottom:4px; }
+  input[type=number] { width:100%; padding:11px 12px; font-size:17px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--text-primary); }
+  .rate-row { display:flex; align-items:center; gap:10px; }
+  .rate-row input[type=range] { flex:1; accent-color:var(--accent); height:32px; }
+  .rate-val { min-width:62px; text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .chip { border:1px solid var(--line); background:var(--bg); color:var(--text-primary); border-radius:999px; padding:8px 14px; font-size:14px; min-height:40px; cursor:pointer; }
+  .chip[aria-pressed=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); font-weight:600; }
+  details summary { cursor:pointer; font-weight:600; min-height:32px; }
+  .hint { font-size:13px; color:var(--text-muted); margin:8px 0 0; }
+  .warn { background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:12px; padding:12px 14px; margin-bottom:14px; }
+
+  .hero { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:14px; }
+  .tile { background:var(--surface-1); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .tile .k { font-size:13px; color:var(--text-secondary); }
+  .tile .v { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.2; margin-top:2px; }
+  .tile .s { font-size:13px; color:var(--text-muted); }
+  .sw { width:10px; height:10px; border-radius:3px; flex:none; display:inline-block; }
+
+  .bars { display:flex; flex-direction:column; gap:12px; }
+  .bar-lab { display:flex; justify-content:space-between; font-size:14px; gap:8px; }
+  .bar-lab b { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .bar-track { height:22px; }
+  .bar { height:22px; border-radius:0 4px 4px 0; min-width:2px; transition:width .25s; }
+  .bar-sub { font-size:12px; color:var(--text-muted); }
+
+  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--text-secondary); margin:0 0 8px; }
+  .legend span { display:flex; align-items:center; gap:6px; }
+  .chart-wrap { position:relative; }
+  svg { display:block; width:100%; height:auto; overflow:visible; }
+  .tip { position:absolute; pointer-events:none; background:var(--surface-1); border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:13px; box-shadow:0 4px 14px rgba(0,0,0,.12); display:none; white-space:nowrap; z-index:2; }
+  .tip .row { display:flex; align-items:center; gap:6px; }
+  .tip b { font-variant-numeric:tabular-nums; margin-left:auto; padding-left:12px; }
+
+  .insight { border-left:4px solid var(--accent); }
+  .insight p { margin:0 0 8px; } .insight p:last-child { margin:0; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:9px 6px; border-bottom:1px solid var(--line); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; white-space:normal; }
+  thead th { color:var(--text-secondary); font-weight:600; font-size:12px; }
+  .note { font-size:13px; color:var(--text-muted); }
+</style>
+</head>
+<body class="viz-root">
+<main>
+  <a class="back" href="index.html">← Back to your interest number</a>
+  <h1>Mortgage vs. HELOC vs. Whole Life</h1>
+  <p class="sub">The full picture: interest paid, time to debt-free, and what you actually own at the end.</p>
+
+  <section class="panel">
+    <h2>Rates</h2>
+    <label for="rm">30-yr fixed mortgage rate</label>
+    <div class="rate-row"><input id="rm" type="range" min="2" max="12" step="0.125" value="6.5"><span class="rate-val" id="rmv"></span></div>
+    <label for="rh" style="margin-top:10px">First-lien HELOC starting rate</label>
+    <div class="rate-row"><input id="rh" type="range" min="2" max="14" step="0.125" value="7.75"><span class="rate-val" id="rhv"></span></div>
+    <span class="lbl" style="margin-top:12px">HELOC rate change (variable-rate stress test)</span>
+    <div class="chips" id="shiftChips" role="group" aria-label="HELOC rate change">
+      <button class="chip" data-v="-2">−2%</button><button class="chip" data-v="-1">−1%</button>
+      <button class="chip" data-v="0" aria-pressed="true">No change</button>
+      <button class="chip" data-v="1">+1%</button><button class="chip" data-v="2">+2%</button><button class="chip" data-v="3">+3%</button>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div><label for="shift">Change (± percentage points)</label><input id="shift" type="number" step="0.125" value="0"></div>
+      <div><label for="shiftYr">Starting in year</label><input id="shiftYr" type="number" min="1" value="2"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Loan &amp; cash flow</h2>
+    <div class="grid">
+      <div><label for="bal">Loan balance ($)</label><input id="bal" type="number" inputmode="numeric" value="300000"></div>
+      <div><label for="term">Mortgage years left</label><input id="term" type="number" inputmode="numeric" value="30"></div>
+      <div><label for="inc">Take-home pay ($/mo)</label><input id="inc" type="number" inputmode="numeric" value="9000"></div>
+      <div><label for="exp">Living expenses, not housing ($/mo)</label><input id="exp" type="number" inputmode="numeric" value="5000"></div>
+    </div>
+    <span class="lbl" style="margin-top:12px">How often you get paid</span>
+    <div class="chips" id="freqChips" role="group" aria-label="Pay frequency">
+      <button class="chip" data-v="1">Monthly</button><button class="chip" data-v="2">Twice a month</button>
+      <button class="chip" data-v="2.1667" aria-pressed="true">Every 2 weeks</button><button class="chip" data-v="4.3333">Weekly</button>
+    </div>
+    <p class="hint">Matters for the HELOC: the sooner pay lands on the loan, the less interest it charges.</p>
+  </section>
+
+  <section class="panel">
+    <details id="wlBox">
+      <summary>Add a Whole Life policy (optional)</summary>
+      <div class="grid" style="margin-top:10px">
+        <div><label for="wlp">Annual premium ($/yr, 0 = off)</label><input id="wlp" type="number" inputmode="numeric" value="0"></div>
+        <div><label for="wldb">Death benefit ($, from illustration)</label><input id="wldb" type="number" inputmode="numeric" value="0"></div>
+        <div><label for="wly1">Year-1 cash value (% of premium)</label><input id="wly1" type="number" value="50"></div>
+        <div><label for="wly2">Year-2 cash value (% of premium)</label><input id="wly2" type="number" value="80"></div>
+        <div><label for="wlg">Cash value growth after yr 2 (%)</label><input id="wlg" type="number" step="0.1" value="4.5"></div>
+        <div><label for="wll">Policy loan rate (%)</label><input id="wll" type="number" step="0.1" value="5.5"></div>
+        <div><label for="wlc">Borrow cash value every (yrs)</label><input id="wlc" type="number" min="1" value="5"></div>
+      </div>
+      <p class="hint">Adds scenario D and leaves A, B and C unchanged. The premium comes out of the same paycheck, so it must fit inside what's left after expenses. Policies differ a lot: copy these numbers from the client's illustration for real results.</p>
+    </details>
+  </section>
+
+  <section class="panel">
+    <h2>Measure what you own after</h2>
+    <div class="chips" id="hzChips" role="group" aria-label="Years to measure">
+      <button class="chip" data-v="10">10 yrs</button><button class="chip" data-v="20">20 yrs</button><button class="chip" data-v="30" aria-pressed="true">30 yrs</button>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div><label for="sav">Savings growth once debt-free (%)</label><input id="sav" type="number" step="0.25" value="4"></div>
+    </div>
+    <p class="hint">Once a loan is paid off, the money that was paying it is saved at this rate. This lets every scenario be judged on the same finish line.</p>
+  </section>
+
+  <div id="warn"></div>
+  <div class="hero" id="hero"></div>
+
+  <section class="panel">
+    <h2>Total interest paid</h2>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Interest paid over time</h2>
+    <div class="legend" id="legend"></div>
+    <div class="chart-wrap" id="chartWrap"><svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Cumulative interest paid by year for each scenario"></svg><div class="tip" id="tip"></div></div>
+  </section>
+
+  <section class="panel">
+    <h2 id="nwTitle">What you own</h2>
+    <div class="bars" id="nwBars"></div>
+  </section>
+
+  <section class="panel insight" id="insight"></section>
+
+  <section class="panel">
+    <h2>Side by side</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Scenario</th><th>Interest</th><th>Debt-free</th><th>Saved vs. A</th><th id="nwTh">Net worth</th><th>Death benefit</th></tr></thead>
+      <tbody id="tbl"></tbody>
+    </table></div>
+  </section>
+
+  <p class="note">
+    <b>Scenarios.</b> A: the mortgage, paying only the required payment; leftover cash goes to savings.
+    B: the same mortgage, with every leftover dollar paid toward principal (the fair comparison).
+    C: a first-lien HELOC. Each paycheck lands on the loan when it arrives and expenses come out through the month, so the average balance is lower.
+    D: scenario C with Whole Life. The premium is paid first, so less reaches the HELOC; every few years the cash value is borrowed and paid onto the HELOC, and policy-loan interest is included.
+    <b>Net worth</b> = savings + cash value − all debt still owed. Monthly model; the mortgage rate is fixed and the HELOC rate follows the stress test. Not included: closing costs, taxes, PMI, and any tax deduction for mortgage interest. Education only, not financial advice.
+  </p>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const num=id=>+el(id).value||0;
+const fmt=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const fmtK=n=>n>=1e6?'$'+(n/1e6).toFixed(1)+'M':'$'+Math.round(n/1000)+'k';
+const yrs=m=>m>=600?'Never':(m%12?`${Math.floor(m/12)} yr ${m%12} mo`:`${m/12} yr`);
+const chip=(id,def)=>{const c=document.querySelector(`#${id} .chip[aria-pressed=true]`);return c?+c.dataset.v:def;};
+
+/* One monthly engine for all four scenarios.
+   kind: 'A' mortgage minimum, 'B' mortgage + extra, 'H' HELOC (optionally with Whole Life). */
+function sim(kind,p){
+  const {B,rm,rh,n,I,E,f,shift,wl,s,Hm}=p;
+  const pm = rm>0 ? B*(rm/12)/(1-Math.pow(1+rm/12,-n)) : B/n;
+  const extra = Math.max(I-E-pm,0);
+  const df=(f+1)/(2*f);                    // share of the month's pay that is on the loan, on average
+  let bal=B, intr=0, side=0, cv=0, loan=0, loanInt=0, m=0, payoff=null, nw=null, cvH=0, sideH=0;
+  const cum=[0];
+  while(m<600){
+    const owing = bal>0.01 || loan>0.01;
+    if(!owing && m>=Hm) break;
+    let free=0;
+    if(kind!=='H'){
+      if(bal>0.01){ const i=bal*rm/12; intr+=i; const pay=Math.min(bal+i, pm+(kind==='B'?extra:0)); bal=bal+i-pay; free=I-E-pay; }
+      else free=I-E;
+    } else {
+      const prem = wl?wl.p:0;
+      if(wl){
+        const y=Math.floor(m/12);
+        cv += prem*(y===0?wl.y1:y===1?wl.y2:1); if(y>=2) cv*=1+wl.g/12;
+        if(loan>0){ const li=loan*wl.l/12; loanInt+=li; loan+=li; }
+      }
+      const dep=I-prem;
+      if(bal>0.01){
+        const r=Math.max(rh+(m>=(shift.yr-1)*12?shift.d:0),0);
+        const i=Math.max(bal-dep*df+E/2,0)*r/12; intr+=i; bal=bal-dep+E+i;
+        if(bal<0){ free=-bal; bal=0; }
+        if(wl && (m+1)%(wl.c*12)===0 && bal>0){ const c=Math.min(Math.max(cv*0.9-loan,0),bal); loan+=c; bal-=c; }
+      } else free=dep-E;
+      if(loan>0 && free>0){ const r=Math.min(loan,free); loan-=r; free-=r; }
+    }
+    side = side*(1+s/12) + free;
+    m++;
+    if(owing && (m%12===0 || !(bal>0.01||loan>0.01))) cum.push(intr+loanInt);
+    if(payoff===null && !(bal>0.01||loan>0.01)) payoff=m;
+    if(m===Hm){ nw=side+cv-bal-loan; cvH=cv; sideH=side; }
+  }
+  if(nw===null){ nw=side+cv-bal-loan; cvH=cv; sideH=side; }
+  return {tot:intr+loanInt, loanInt, m:payoff??600, cum, nw, cvH, sideH, pm, extra};
+}
+
+let rows=[];
+function run(){
+  el('rmv').textContent=(+el('rm').value).toFixed(3).replace(/0$/,'')+'%';
+  el('rhv').textContent=(+el('rh').value).toFixed(3).replace(/0$/,'')+'%';
+  const H=chip('hzChips',30);
+  const p={B:num('bal'), rm:num('rm')/100, rh:num('rh')/100, n:Math.max(num('term'),1)*12, I:num('inc'), E:num('exp'),
+           f:chip('freqChips',2.1667), shift:{d:num('shift')/100, yr:Math.max(num('shiftYr'),1)}, s:num('sav')/100, Hm:H*12, wl:null};
+  document.querySelectorAll('#shiftChips .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.v===num('shift')));
+
+  const A=sim('A',p), Bx=sim('B',p), C=sim('H',p);
+  const shiftTxt=p.shift.d?` → ${((p.rh+p.shift.d)*100).toFixed(2)}% from yr ${p.shift.yr}`:'';
+  rows=[
+    {k:'A',name:'Mortgage, minimum payment',color:'--series-1',...A,sub:`${fmt(A.pm)}/mo payment`},
+    {k:'B',name:'Mortgage + extra principal',color:'--series-2',...Bx,sub:`${fmt(A.pm)} + ${fmt(A.extra)}/mo extra`},
+    {k:'C',name:'First-lien HELOC',color:'--series-3',...C,sub:`${(p.rh*100).toFixed(2)}%${shiftTxt}`},
+  ];
+  const wlMo=num('wlp')/12, left=p.I-p.E, db=num('wldb');
+  let warn='', wlMsg='';
+  if(left<=0) warn=`<div class="warn"><b>Expenses use up all take-home pay.</b> There's nothing left to pay down debt, so the HELOC never gets paid off and the mortgage needs savings to cover it.</div>`;
+  if(wlMo>0){
+    if(wlMo>=left){
+      warn+=`<div class="warn"><b>The Whole Life premium doesn't fit.</b> ${fmt(num('wlp'))}/yr is ${fmt(wlMo)}/mo, but only ${fmt(Math.max(left,0))}/mo is left after expenses. Lower the premium or raise take-home pay to see scenario D.</div>`;
+    } else {
+      const D=sim('H',{...p,wl:{p:wlMo,y1:num('wly1')/100,y2:num('wly2')/100,g:num('wlg')/100,l:num('wll')/100,c:Math.max(num('wlc'),1)}});
+      rows.push({k:'D',name:'HELOC + Whole Life',color:'--series-4',...D,db,sub:`incl. ${fmt(D.loanInt)} policy-loan interest`});
+      const dC=D.tot-C.tot, nwD=D.nw-C.nw;
+      wlMsg=`<p><b>Whole Life (D):</b> the ${fmt(wlMo)}/mo premium means less goes to the HELOC, so interest ${dC>0?`goes <b>up ${fmt(dC)}</b>`:`goes down ${fmt(-dC)}`} and debt-free moves from ${yrs(C.m)} to ${yrs(D.m)}.
+        At ${H} years, net worth is <b>${fmt(Math.abs(nwD))} ${nwD>=0?'higher':'lower'}</b> than the HELOC alone${db>0?`, and the family is protected by a <b>${fmt(db)} death benefit</b> the whole time`:'. Add the death benefit from the illustration to see the protection side'}.
+        Whole Life is a protection and savings decision; judge it on net worth and protection, not on interest.</p>`;
+    }
+  }
+  el('warn').innerHTML=warn;
+  rows.forEach(r=>r.never=r.m>=600);
+  const live=rows.filter(r=>!r.never);
+
+  const best=live.reduce((a,r)=>r.tot<a.tot?r:a, live[0]);
+  const rich=rows.reduce((a,r)=>r.nw>a.nw?r:a);
+  el('hero').innerHTML=`
+    <div class="tile"><div class="k">Interest on the minimum payment</div><div class="v">${fmt(A.tot)}</div><div class="s">over ${yrs(A.m)}</div></div>
+    <div class="tile"><div class="k">Least interest: ${best.k} · ${best.name}</div><div class="v">${fmt(best.tot)}</div><div class="s">debt-free in ${yrs(best.m)}</div></div>
+    <div class="tile"><div class="k">Most owned at ${H} yrs: ${rich.k} · ${rich.name}</div><div class="v">${fmt(rich.nw)}</div><div class="s">savings + cash value − debt</div></div>`;
+
+  const max=Math.max(...live.map(r=>r.tot),1);
+  el('bars').innerHTML=rows.map(r=>`<div>
+      <div class="bar-lab"><span>${r.k} · ${r.name}</span><b>${r.never?'Never pays off':fmt(r.tot)}</b></div>
+      <div class="bar-track">${r.never?'':`<div class="bar" style="width:${(r.tot/max*100).toFixed(1)}%;background:var(${r.color})"></div>`}</div>
+      <div class="bar-sub">${r.sub}</div></div>`).join('');
+
+  el('nwTitle').textContent=`What you own after ${H} years`;
+  el('nwTh').textContent=`Net worth at ${H} yrs`;
+  const nmax=Math.max(...rows.map(r=>Math.max(r.nw,0)),1);
+  el('nwBars').innerHTML=rows.map(r=>`<div>
+      <div class="bar-lab"><span>${r.k} · ${r.name}</span><b>${fmt(r.nw)}</b></div>
+      <div class="bar-track"><div class="bar" style="width:${(Math.max(r.nw,0)/nmax*100).toFixed(1)}%;background:var(${r.color})"></div></div>
+      <div class="bar-sub">${r.k==='D'?`savings ${fmt(r.sideH)} + cash value ${fmt(r.cvH)}`:`savings ${fmt(r.sideH)}`}${r.nw-r.sideH-r.cvH<-1?` − debt ${fmt(r.sideH+r.cvH-r.nw)}`:''}</div></div>`).join('');
+
+  el('legend').innerHTML=live.map(r=>`<span><i class="sw" style="background:var(${r.color})"></i>${r.k} · ${r.name}</span>`).join('');
+  drawChart(live);
+
+  const diff=Bx.tot-C.tot;
+  el('insight').innerHTML=`<h2>What the numbers say</h2>
+    <p>Most of the savings, <b>${fmt(A.tot-Bx.tot)}</b>, comes from <b>sending every spare dollar to the debt</b>. Any loan can do that.</p>
+    <p>Against a mortgage that gets the same extra dollars, the HELOC ${diff>=0
+      ?`<b>saves another ${fmt(diff)}</b>, because paychecks landing on the loan are worth more than the rate difference.`
+      :`<b>costs ${fmt(-diff)} more</b>, because its rate outweighs the paycheck float. Slide the HELOC rate toward the mortgage rate to find the break-even point.`}
+      The HELOC's real advantage is the system: every dollar works on the debt automatically and stays available.</p>${wlMsg}`;
+
+  el('tbl').innerHTML=rows.map(r=>`<tr><td>${r.k} · ${r.name}</td><td>${r.never?'—':fmt(r.tot)}</td><td>${yrs(r.m)}</td><td>${r.k==='A'||r.never?'—':fmt(A.tot-r.tot)}</td><td>${fmt(r.nw)}</td><td>${r.k==='D'&&r.db?fmt(r.db):'—'}</td></tr>`).join('');
+}
+
+let chartRows=[]; let W=640,H=300; const P={l:48,r:12,t:12,b:30};
+function drawChart(data){
+  if(data) chartRows=data;
+  const rows=chartRows, svg=el('chart');
+  W=Math.max(el('chartWrap').clientWidth,280); H=Math.round(Math.min(320,Math.max(220,W*0.6)));
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(!rows.length){ svg.innerHTML=''; return; }
+  const maxY=Math.max(...rows.map(r=>r.tot),1), maxX=Math.max(...rows.map(r=>r.cum.length-1),1);
+  const x=i=>P.l+i/maxX*(W-P.l-P.r), y=v=>H-P.b-v/maxY*(H-P.t-P.b);
+  const step=maxY>4e5?2e5:maxY>2e5?1e5:maxY>1e5?5e4:2.5e4;
+  let g='';
+  for(let v=0;v<=maxY;v+=step) g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${P.l-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--text-muted)">${fmtK(v)}</text>`;
+  const xs=maxX>20?5:maxX>8?2:1;
+  for(let i=0;i<=maxX;i+=xs) g+=`<text x="${x(i)}" y="${H-P.b+18}" text-anchor="middle" font-size="11" fill="var(--text-muted)">${i===0?'Yr 0':i}</text>`;
+  const lines=rows.map(r=>`<polyline fill="none" stroke="var(${r.color})" stroke-width="2" stroke-linejoin="round" points="${r.cum.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}"/>`).join('');
+  svg.innerHTML=g+lines+`<line id="xh" y1="${P.t}" y2="${H-P.b}" stroke="var(--text-muted)" stroke-dasharray="3 3" visibility="hidden"/><g id="dots"></g><rect id="hit" x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}" fill="transparent"/>`;
+  const hit=el('hit'),tip=el('tip'),xh=el('xh'),dots=el('dots');
+  const at=(r,i)=>r.cum[Math.min(i,r.cum.length-1)];
+  const move=e=>{
+    const pt=e.touches?e.touches[0]:e, rect=svg.getBoundingClientRect();
+    const sx=(pt.clientX-rect.left)/rect.width*W, i=Math.max(0,Math.min(maxX,Math.round((sx-P.l)/(W-P.l-P.r)*maxX)));
+    xh.setAttribute('x1',x(i)); xh.setAttribute('x2',x(i)); xh.setAttribute('visibility','visible');
+    dots.innerHTML=rows.map(r=>`<circle cx="${x(i)}" cy="${y(at(r,i))}" r="4.5" fill="var(${r.color})" stroke="var(--surface-1)" stroke-width="2"/>`).join('');
+    tip.innerHTML=`<div style="font-weight:600;margin-bottom:4px">Year ${i}</div>`+rows.map(r=>`<div class="row"><i class="sw" style="background:var(${r.color})"></i>${r.k}<b>${fmt(at(r,i))}</b></div>`).join('');
+    tip.style.display='block';
+    const px=x(i)/W*rect.width, tw=tip.offsetWidth;
+    tip.style.left=(px+tw+16>rect.width?px-tw-12:px+12)+'px'; tip.style.top='8px';
+  };
+  const out=()=>{tip.style.display='none'; xh.setAttribute('visibility','hidden'); dots.innerHTML='';};
+  hit.addEventListener('mousemove',move); hit.addEventListener('mouseleave',out);
+  hit.addEventListener('touchstart',move,{passive:true}); hit.addEventListener('touchmove',move,{passive:true}); hit.addEventListener('touchend',out);
+}
+
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',run));
+document.querySelectorAll('#shiftChips .chip').forEach(c=>c.addEventListener('click',()=>{el('shift').value=c.dataset.v;run();}));
+['freqChips','hzChips'].forEach(g=>document.querySelectorAll(`#${g} .chip`).forEach(c=>c.addEventListener('click',()=>{
+  document.querySelectorAll(`#${g} .chip`).forEach(o=>o.setAttribute('aria-pressed',o===c)); run();})));
+run();
+let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>drawChart(),100);});
+</script>
+</body>
+</html>
