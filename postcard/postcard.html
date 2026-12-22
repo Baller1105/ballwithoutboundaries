@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ball Without Boundaries: interest postcard (4x6)</title>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* 4" x 6" postcard with 0.125" bleed on every side = 6.25" x 4.25". Keep text 0.25" inside the trim. */
+  @page { size: 6.25in 4.25in; margin: 0; }
+  :root { --navy:#10233F; --green:#38B259; --sky:#1DADE0; --ball:#EEE865; --chalk:#F4FAFB; --steel:#D0D3D1; --muted:#9FB0C6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Inter, sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .card { width:6.25in; height:4.25in; position:relative; overflow:hidden; page-break-after:always; }
+  .safe { position:absolute; inset:0.375in; } /* bleed 0.125 + safe margin 0.25 */
+  .display { font-family:"Saira Condensed", sans-serif; text-transform:uppercase; line-height:.9; }
+
+  /* FRONT */
+  .front { background:var(--navy); color:#fff; }
+  .front::before { content:""; position:absolute; inset:0;
+    background: radial-gradient(ellipse 70% 60% at 85% 0%, rgba(29,173,224,.35), transparent 70%),
+                radial-gradient(ellipse 60% 50% at 0% 100%, rgba(56,178,89,.30), transparent 70%); }
+  .stripe { position:absolute; left:-0.2in; right:-0.2in; bottom:0.1in; height:0.07in; background:var(--green); transform:rotate(-3deg); opacity:.9; }
+  .front .logo { position:absolute; top:0; left:0; width:1.55in; }
+  .front .kicker { position:absolute; top:0.12in; right:0; font-weight:700; font-size:9pt; letter-spacing:.12em; color:var(--ball); text-transform:uppercase; }
+  .front .head { position:absolute; top:1.02in; left:0; width:3.55in; }
+  .front .head .l1 { font-size:21pt; font-weight:800; color:var(--chalk); }
+  .front .head .num { font-size:58pt; font-weight:900; color:var(--ball); letter-spacing:-.5pt; margin:.02in 0 .02in; }
+  .front .head .l2 { font-size:12.5pt; font-weight:600; color:#fff; line-height:1.25; font-family:Inter, sans-serif; text-transform:none; }
+  .qrbox { position:absolute; right:0; top:1.0in; width:1.55in; background:#fff; border-radius:.12in; padding:.1in .1in .08in; text-align:center; box-shadow:0 0 0 .04in var(--green); }
+  .qrbox img { width:1.35in; height:1.35in; display:block; }
+  .qrbox .cta { font-family:"Saira Condensed",sans-serif; font-weight:900; font-size:15pt; color:var(--navy); text-transform:uppercase; margin-top:.05in; line-height:1; }
+  .qrbox .cta2 { font-size:6.6pt; white-space:nowrap; color:var(--navy); font-weight:600; margin-top:.02in; }
+  .front .foot { position:absolute; bottom:0; left:0; right:0; font-size:6.5pt; color:var(--muted); }
+
+  /* BACK */
+  .back { background:var(--chalk); color:var(--navy); }
+  .back .bar { position:absolute; left:0; right:0; top:0; height:.5in; background:var(--navy); }
+  .back .bar::after { content:""; position:absolute; left:0; right:0; bottom:-.06in; height:.06in; background:var(--green); }
+  .back .logo { position:absolute; top:-.24in; left:0; height:.62in; filter:drop-shadow(0 .02in .03in rgba(0,0,0,.25)); }
+  .back h2 { position:absolute; top:.52in; left:0; width:3.6in; font-size:27pt; font-weight:900; color:var(--navy); }
+  .back h2 span { color:var(--green); }
+  .back ul { position:absolute; top:1.42in; left:0; width:3.45in; list-style:none; }
+  .back li { display:flex; gap:.09in; align-items:flex-start; font-size:9.5pt; line-height:1.3; margin-bottom:.1in; font-weight:500; }
+  .back li b { font-weight:700; }
+  .back li i { flex:none; width:.2in; height:.2in; border-radius:50%; background:var(--green); color:#fff; font-style:normal; font-weight:800; font-size:8.5pt; display:flex; align-items:center; justify-content:center; margin-top:.01in; font-family:"Saira Condensed",sans-serif; }
+  .back .qr2 { position:absolute; right:0; top:.78in; width:1.7in; text-align:center; }
+  .back .qr2 .tile { background:#fff; border:.03in solid var(--navy); border-radius:.12in; padding:.1in; }
+  .back .qr2 img { width:100%; display:block; }
+  .back .qr2 .url { font-size:6.4pt; white-space:nowrap; font-weight:700; margin-top:.07in; color:var(--navy); }
+  .back .qr2 .time { font-family:"Saira Condensed",sans-serif; font-weight:800; font-size:11pt; color:var(--green); text-transform:uppercase; margin-top:.03in; }
+  .back .foot { position:absolute; bottom:0; left:0; right:0; font-size:6.3pt; color:#5a6b80; line-height:1.35; border-top:1px solid var(--steel); padding-top:.05in; }
+</style>
+</head>
+<body>
+
+<!-- FRONT -->
+<section class="card front">
+  <div class="stripe"></div>
+  <div class="safe">
+    <img class="logo" src="logo-full.png" alt="Ball Without Boundaries">
+    <div class="kicker">Sports parents: read this</div>
+    <div class="head display">
+      <div class="l1">On a $300,000 mortgage, your bank collects</div>
+      <div class="num">$382,633</div>
+      <div class="l2">in interest. That's more than you borrowed.*<br>What's <b>your</b> number?</div>
+    </div>
+    <div class="qrbox">
+      <img src="qr.svg" alt="QR code to the interest calculator">
+      <div class="cta">Scan &amp; find out</div>
+      <div class="cta2">Free · 60 seconds · no sign&#8209;up</div>
+    </div>
+    <div class="foot">*30-year fixed at 6.5%, paying the minimum. Principal and interest only.</div>
+  </div>
+</section>
+
+<!-- BACK -->
+<section class="card back">
+  <div class="bar"></div>
+  <div class="safe">
+    <img class="logo" src="logo-wordmark.png" alt="Ball Without Boundaries">
+    <h2 class="display">Keep that money <span>in your family.</span></h2>
+    <ul>
+      <li><i>1</i><span><b>See your number.</b> Enter your balance, rate and years left.</span></li>
+      <li><i>2</i><span><b>See the fix.</b> An extra $200 a month on that $300k loan keeps <b>$103,449</b> and makes you debt-free <b>almost 7 years sooner</b>.*</span></li>
+      <li><i>3</i><span><b>Compare strategies, honestly.</b> Mortgage vs. HELOC vs. Whole Life, side by side.</span></li>
+    </ul>
+    <div class="qr2">
+      <div class="tile"><img src="qr.svg" alt="QR code to the interest calculator"></div>
+      <div class="time">Takes 60 seconds</div>
+      <div class="url">bank-interest-calculator.netlify.app</div>
+    </div>
+    <div class="foot">*Same loan as the front: $300,000, 30-year fixed at 6.5%. Education only, not financial, tax or legal advice. Your results depend on your own loan.</div>
+  </div>
+</section>
+
+</body>
+</html>
